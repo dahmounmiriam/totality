@@ -611,7 +611,9 @@ function pace(ms) { // softer picture on slower graphics cards, sharp again once
   if (slow > 24 && S.scale > .5) { if (settled < 200 && S.raised) patience = Math.min(7200, patience * 3); S.scale = Math.max(.5, S.scale * .82); slow = good = settled = 0; S.raised = false; }
   else if (good > patience && S.scale < 1) { S.scale = Math.min(1, S.scale / .82); slow = good = settled = 0; S.raised = true; }
 }
-function loop(now) { requestAnimationFrame(loop); if (S.manual || S.lost) { last = now; return; } const ms = now - last; last = now; const dt = Math.min(.05, ms / 1000); pace(ms); advance(dt); render(dt); }
+let due = 0;
+function loop(now) { // sixty pictures a second at most, however fast the screen is: the scene moves slowly, and fans and batteries matter
+  requestAnimationFrame(loop); if (S.manual || S.lost) { last = now; return; } if (now < due - 2) return; due = Math.max(due + 1000 / 60, now); const ms = now - last; last = now; const dt = Math.min(.05, ms / 1000); pace(ms); advance(dt); render(dt); }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); S.lost = true; }); cv.addEventListener('webglcontextrestored', () => location.reload());
 document.addEventListener('visibilitychange', () => { if (sound.ac) document.hidden ? sound.ac.suspend() : sound.on && sound.ac.resume(); });
 
